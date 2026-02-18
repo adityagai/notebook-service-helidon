@@ -1,9 +1,9 @@
 package com.notebook.api;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.notebook.core.NotebookStatus;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import java.time.Instant;
 
 @Entity
@@ -13,18 +13,23 @@ public class Notebook {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @JsonProperty
     private Long id;
 
-    @NotBlank
+    @JsonProperty
     private String title;
 
+    @JsonProperty
     private String description;
 
     @Enumerated(EnumType.STRING)
+    @JsonProperty
     private NotebookStatus status;
 
+    @JsonProperty
     private Instant createdAt;
 
+    @JsonProperty
     private Instant updatedAt;
 
     public Notebook() {
@@ -51,51 +56,16 @@ public class Notebook {
         this.updatedAt = Instant.now();
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public NotebookStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(NotebookStatus status) {
-        this.status = status;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(Instant createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(Instant updatedAt) {
-        this.updatedAt = updatedAt;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public NotebookStatus getStatus() { return status; }
+    public void setStatus(NotebookStatus status) { this.status = status; }
+    public Instant getCreatedAt() { return createdAt; }
+    public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
+    public Instant getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(Instant updatedAt) { this.updatedAt = updatedAt; }
 }

@@ -1,38 +1,84 @@
 package com.notebook.db;
 
 import com.notebook.api.Notebook;
-
-import jakarta.enterprise.context.RequestScoped;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.Persistence;
+
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Function;
 
-@RequestScoped
 public class NotebookDAO {
 
-    @PersistenceContext(unitName = "notebook-pu")
-    private EntityManager em;
+    private final EntityManagerFactory emf;
+
+    public NotebookDAO() {
+        this.emf = Persistence.createEntityManagerFactory("notebook-pu");
+    }
+
+    private <T> T inTransaction(Function<EntityManager, T> work) {
+        EntityManager em = emf.createEntityManager();
+        EntityTransaction tx = em.getTransaction();
+        try {
+            tx.begin();
+            T result = work.apply(em);
+            tx.commit();
+            return result;
+        } catch (Exception e) {
+            if (tx.isActive()) tx.rollback();
+            throw e;
+        } finally {
+            em.close();
+        }
+    }
 
     public Optional<Notebook> findById(Long id) {
-        return Optional.ofNullable(em.find(Notebook.class, id));
+        return inTransaction(em -> Optional.ofNullable(em.find(Notebook.class, id)));
     }
 
     public List<Notebook> findAll() {
-        return em.createNamedQuery("Notebook.findAll", Notebook.class).getResultList();
+        return inTransaction(em ->
+                em.createNamedQuery("Notebook.findAll", Notebook.class).getResultList());
     }
 
     public Notebook create(Notebook notebook) {
-        em.persist(notebook);
-        em.flush();
-        return notebook;
+        return inTransaction(em -> {
+            em.persist(notebook);
+            em.flush();
+            return notebook;
+        });
     }
 
     public Notebook update(Notebook notebook) {
-        return em.merge(notebook);
+        return inTransaction(em -> em.merge(notebook));
     }
 
     public void delete(Notebook notebook) {
-        em.remove(em.contains(notebook) ? notebook : em.merge(notebook));
+        inTransaction(em -> {
+            Notebook managed = em.find(Notebook.class, notebook.getId());
+            if (managed != null) {
+                em.remove(managed);
+            }
+            return null;
+        });
+    }
+
+    public boolean isHealthy() {
+        try {
+            return inTransaction(em -> {
+                em.createNativeQuery("SELECT 1", Integer.class).getSingleResult();
+                return true;
+            });
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    public void close() {
+        if (emf != null && emf.isOpen()) {
+            emf.close();
+        }
     }
 }
