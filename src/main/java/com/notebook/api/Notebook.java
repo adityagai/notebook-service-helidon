@@ -3,16 +3,10 @@ package com.notebook.api;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.notebook.core.NotebookStatus;
 
-import jakarta.persistence.*;
 import java.time.Instant;
 
-@Entity
-@Table(name = "notebooks")
-@NamedQuery(name = "Notebook.findAll", query = "SELECT n FROM Notebook n ORDER BY n.createdAt DESC")
 public class Notebook {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @JsonProperty
     private Long id;
 
@@ -22,7 +16,6 @@ public class Notebook {
     @JsonProperty
     private String description;
 
-    @Enumerated(EnumType.STRING)
     @JsonProperty
     private NotebookStatus status;
 
@@ -39,21 +32,6 @@ public class Notebook {
         this.title = title;
         this.description = description;
         this.status = NotebookStatus.ACTIVE;
-    }
-
-    @PrePersist
-    public void prePersist() {
-        Instant now = Instant.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-        if (this.status == null) {
-            this.status = NotebookStatus.ACTIVE;
-        }
-    }
-
-    @PreUpdate
-    public void preUpdate() {
-        this.updatedAt = Instant.now();
     }
 
     public Long getId() { return id; }

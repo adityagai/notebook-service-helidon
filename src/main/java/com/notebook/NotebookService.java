@@ -80,7 +80,7 @@ public class NotebookService implements Service {
             res.status(404).send();
             return;
         }
-        dao.delete(existing.get());
+        dao.delete(id);
         res.status(204).send();
     }
 
